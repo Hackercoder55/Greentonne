@@ -1,0 +1,13 @@
+# Dependencies
+/node_modules
+/green-tonne/node_modules
+/green-tonne-server/node_modules
+
+# Environment files with secret keys
+.env
+/green-tonne/.env
+/green-tonne-server/.env
+
+# Build output
+/dist
+/build

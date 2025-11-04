@@ -1,0 +1,440 @@
+import React, { useState, useEffect } from 'react';
+
+// --- DUMMY DATA --- //
+// This data would eventually come from your backend API
+
+const featuredProjectsData = [
+    {
+        id: 1,
+        title: 'Amazon Reforestation Initiative',
+        category: 'Forestry',
+        image: 'https://images.unsplash.com/photo-1542882283-535a99560f27?q=80&w=2070&auto=format&fit=crop',
+        creditsAvailable: '50,000',
+        price: 12.50,
+        location: 'Amazon, Brazil',
+        standard: 'Gold Standard',
+    },
+    {
+        id: 2,
+        title: 'Global Wind Energy Expansion',
+        category: 'Renewable Energy',
+        image: 'https://images.unsplash.com/photo-1496568816309-51d7c20e3b2e?q=80&w=1931&auto=format&fit=crop',
+        creditsAvailable: '120,000',
+        price: 11.50,
+        location: 'North Sea, Germany',
+        standard: 'Gold Standard',
+    },
+    {
+        id: 3,
+        title: 'Sustainable Agriculture Carbon Sequestration',
+        category: 'Agriculture',
+        image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070&auto=format&fit=crop',
+        creditsAvailable: '75,000',
+        price: 9.25,
+        location: 'Midwest, USA',
+        standard: 'Plan Vivo',
+    },
+     {
+        id: 4,
+        title: 'Urban Waste-to-Energy Plant',
+        category: 'Waste Management',
+        image: 'https://images.unsplash.com/photo-1583056340203-4886b14aa750?q=80&w=1969&auto=format&fit=crop',
+        creditsAvailable: '10,000',
+        price: 16.20,
+        location: 'London, UK',
+        standard: 'Verra VCS',
+    },
+    {
+        id: 5,
+        title: 'Saharan Solar Farm Project',
+        category: 'Renewable Energy',
+        image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=2072&auto=format&fit=crop',
+        creditsAvailable: '25,000',
+        price: 10.00,
+        location: 'Sahara, Morocco',
+        standard: 'Verra VCS',
+    },
+    {
+        id: 6,
+        title: 'Vietnamese Rice Paddy Methane Reduction',
+        category: 'Agriculture',
+        image: 'https://images.unsplash.com/photo-1533036448533-a65c1a733b8a?q=80&w=2070&auto=format&fit=crop',
+        creditsAvailable: '7,000',
+        price: 13.00,
+        location: 'Mekong Delta, Vietnam',
+        standard: 'Gold Standard',
+    },
+];
+
+// --- REUSABLE COMPONENTS --- //
+
+const Header = ({ setPage, page }) => {
+    const navItems = ['Home', 'Marketplace', 'How It Works', 'About', 'FAQ'];
+    const slugify = (text) => text.toLowerCase().replace(/\s+/g, '-');
+
+    return (
+        <header className="bg-white shadow-md sticky top-0 z-50">
+            <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div className="text-2xl font-bold text-green-800 cursor-pointer" onClick={() => setPage('home')}>
+                    GreenTonne
+                </div>
+                <nav className="hidden md:flex items-center space-x-6">
+                    {navItems.map(item => (
+                        <a 
+                            key={item} 
+                            href="#" 
+                            onClick={(e) => { e.preventDefault(); setPage(slugify(item)); }}
+                            className={`text-gray-600 hover:text-green-600 transition-colors ${page === slugify(item) ? 'text-green-600 font-semibold' : ''}`}
+                        >
+                            {item}
+                        </a>
+                    ))}
+                </nav>
+                <div className="hidden md:flex items-center space-x-3">
+                    <button onClick={() => setPage('login')} className="text-gray-600 hover:text-green-600">Login</button>
+                    <button onClick={() => setPage('register')} className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">Register</button>
+                </div>
+                <div className="md:hidden">
+                    <button className="text-gray-600 focus:outline-none">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+    );
+};
+
+const Footer = () => (
+    <footer className="bg-gray-800 text-white">
+        <div className="container mx-auto px-6 py-10">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 className="text-xl font-bold mb-4">GreenTonne</h3>
+                    <p className="text-gray-400">Your trusted platform for carbon credit trading and sustainability impact.</p>
+                </div>
+                <div>
+                    <h4 className="font-semibold mb-3">Company</h4>
+                    <ul className="space-y-2">
+                        <li><a href="#" className="text-gray-400 hover:text-white">About</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">How It Works</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">Careers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 className="font-semibold mb-3">Resources</h4>
+                    <ul className="space-y-2">
+                        <li><a href="#" className="text-gray-400 hover:text-white">Marketplace</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">Blog</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 className="font-semibold mb-3">Legal</h4>
+                    <ul className="space-y-2">
+                        <li><a href="#" className="text-gray-400 hover:text-white">Terms of Service</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div className="mt-8 border-t border-gray-700 pt-6 text-center text-gray-400 text-sm">
+                &copy; {new Date().getFullYear()} GreenTonne. Made with Visily.
+            </div>
+        </div>
+    </footer>
+);
+
+
+const ProjectCard = ({ project, setPage, setSelectedProject }) => (
+    <div className="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-1 transition-transform duration-300">
+        <img className="w-full h-48 object-cover" src={project.image} alt={project.title} />
+        <div className="p-6">
+            <p className="text-sm text-gray-500 mb-1">{project.category}</p>
+            <h3 className="text-xl font-semibold text-gray-800 mb-3">{project.title}</h3>
+            <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
+                <span><svg className="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>{project.location}</span>
+                <span className="font-bold text-green-600">${project.price.toFixed(2)}/Credit</span>
+            </div>
+            <p className="text-gray-600">Credits Available: <span className="font-semibold">{project.creditsAvailable}</span></p>
+            <button 
+                onClick={() => { setSelectedProject(project); setPage('project-details'); }} 
+                className="mt-4 w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700 transition-colors"
+            >
+                View Details
+            </button>
+        </div>
+    </div>
+);
+
+
+// --- PAGE COMPONENTS --- //
+
+const HomePage = ({ setPage, setSelectedProject }) => {
+    const howItWorksSteps = [
+      { icon: '📝', title: 'Register', description: 'Seamlessly create your account to begin your sustainable journey.' },
+      { icon: '✅', title: 'Verify Project', description: 'Ensure legitimacy through our rigorous project verification process.' },
+      { icon: '💰', title: 'Buy/Sell Credits', description: 'Engage in transparent carbon credit trading.' },
+      { icon: '🌍', title: 'Offset Impact', description: 'Track your positive environmental contribution in real-time.' },
+    ];
+    
+    const stats = [
+        { value: '2.4M+', label: 'Tons CO2 Offset' },
+        { value: '500+', label: 'Projects Verified' },
+        { value: '15,000+', label: 'Users Engaged' },
+        { value: '3,200+', label: 'Live Trades' },
+    ];
+
+    return (
+        <div>
+            {/* Hero Section */}
+            <section className="relative h-[600px] text-white flex items-center">
+                <div className="absolute inset-0 bg-black opacity-50"></div>
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2071&auto=format&fit=crop" className="absolute inset-0 w-full h-full object-cover" alt="Forest background" />
+                <div className="relative container mx-auto px-6 text-center">
+                    <h1 className="text-5xl md:text-6xl font-extrabold leading-tight mb-4">Reduce Your Carbon Footprint. <br /> Trade Credits. Support the Planet.</h1>
+                    <p className="text-lg md:text-xl max-w-3xl mx-auto mb-8">GreenTonne provides a transparent and secure marketplace for individuals and organizations to drive real environmental change by trading verified carbon credits.</p>
+                    <div className="flex justify-center space-x-4">
+                        <button onClick={() => setPage('marketplace')} className="bg-green-600 text-white px-8 py-3 rounded-md font-semibold hover:bg-green-700 transition-transform hover:scale-105">Explore Marketplace</button>
+                        <button className="bg-white text-green-600 px-8 py-3 rounded-md font-semibold hover:bg-gray-100 transition-transform hover:scale-105">List Your Project</button>
+                    </div>
+                </div>
+            </section>
+
+            {/* How It Works */}
+            <section className="py-20 bg-gray-50">
+                <div className="container mx-auto px-6">
+                    <h2 className="text-4xl font-bold text-center text-gray-800 mb-12">How It Works</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {howItWorksSteps.map(step => (
+                            <div key={step.title} className="text-center p-6 bg-white rounded-lg shadow-md">
+                                <div className="text-5xl mb-4">{step.icon}</div>
+                                <h3 className="text-2xl font-semibold mb-2">{step.title}</h3>
+                                <p className="text-gray-600">{step.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+            
+            {/* Featured Projects */}
+            <section className="py-20">
+                 <div className="container mx-auto px-6">
+                    <h2 className="text-4xl font-bold text-center text-gray-800 mb-12">Featured Projects</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {featuredProjectsData.slice(0, 3).map(project => (
+                           <ProjectCard key={project.id} project={project} setPage={setPage} setSelectedProject={setSelectedProject} />
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Stats Bar */}
+            <section className="bg-green-700 text-white py-12">
+                <div className="container mx-auto px-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        {stats.map(stat => (
+                             <div key={stat.label}>
+                                <p className="text-4xl font-bold">{stat.value}</p>
+                                <p className="text-green-200">{stat.label}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+};
+
+const MarketplacePage = ({ setPage, setSelectedProject }) => {
+    // In a real app, this state would be used to filter projects
+    const [filters, setFilters] = useState({
+        searchTerm: '',
+        projectType: [],
+        region: [],
+        certification: [],
+        priceRange: [0, 50],
+    });
+
+    return (
+        <div className="bg-gray-50 min-h-screen">
+            <div className="container mx-auto px-6 py-12">
+                 <h1 className="text-4xl font-bold text-gray-800">Explore Carbon Projects</h1>
+                 <p className="text-gray-600 mt-2">Discover verified carbon credit projects designed to make a real impact on our planet.</p>
+                
+                <div className="flex flex-col md:flex-row gap-8 mt-8">
+                    {/* Filters Sidebar */}
+                    <aside className="w-full md:w-1/4">
+                        <div className="bg-white p-6 rounded-lg shadow-md">
+                            <h3 className="text-xl font-semibold mb-4">Filters</h3>
+                             {/* Search */}
+                            <input type="text" placeholder="Search keywords..." className="w-full p-2 border rounded-md mb-4"/>
+                            {/* Project Type */}
+                            <div>
+                                <h4 className="font-semibold mb-2">Project Type</h4>
+                                <div className="space-y-1">
+                                    {['Forestry', 'Renewable Energy', 'Agriculture', 'Waste Management'].map(type => (
+                                         <label key={type} className="flex items-center">
+                                            <input type="checkbox" className="form-checkbox" />
+                                            <span className="ml-2 text-gray-700">{type}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Projects Grid */}
+                    <main className="w-full md:w-3/4">
+                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {featuredProjectsData.map(project => (
+                               <ProjectCard key={project.id} project={project} setPage={setPage} setSelectedProject={setSelectedProject} />
+                            ))}
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const LoginPage = ({ setPage }) => {
+    return (
+        <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+            <div className="container mx-auto px-6">
+                <div className="grid md:grid-cols-2 gap-12 items-center max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div className="p-8 md:p-12">
+                        <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back to GreenTonne</h2>
+                        <p className="text-gray-600 mb-8">Log in to continue your sustainable journey.</p>
+                        <form className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" placeholder="name@example.com" className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500"/>
+                            </div>
+                             <div>
+                                <label className="block text-sm font-medium text-gray-700">Password</label>
+                                <input type="password" placeholder="Password" className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500"/>
+                            </div>
+                            <div className="text-right">
+                                <a href="#" className="text-sm text-green-600 hover:underline">Forgot Password?</a>
+                            </div>
+                            <div>
+                                <button className="w-full bg-green-600 text-white py-3 rounded-md font-semibold hover:bg-green-700 transition-colors">Login</button>
+                            </div>
+                        </form>
+                        <div className="mt-6">
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-300"></div></div>
+                                <div className="relative flex justify-center text-sm"><span className="px-2 bg-white text-gray-500">OR CONTINUE WITH</span></div>
+                            </div>
+                             <button className="mt-6 w-full flex justify-center items-center py-3 border border-gray-300 rounded-md hover:bg-gray-50">
+                                <svg className="w-5 h-5 mr-2" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.565-3.463-11.141-8.239l-6.571,4.819C9.656,39.663,16.318,44,24,44z"></path><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C41.38,36.151,44,30.638,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path></svg>
+                                Continue with Google
+                            </button>
+                        </div>
+                    </div>
+                    <div className="hidden md:block bg-green-700 h-full text-white p-12">
+                         <h2 className="text-3xl font-bold mb-4">Empowering a Greener Future</h2>
+                         <p>Join thousands of individuals and organizations driving real environmental change. Every credit traded supports a healthier planet.</p>
+                    </div>
+                </div>
+                 <p className="text-center mt-8 text-gray-600">New on GreenTonne? <a href="#" onClick={(e) => {e.preventDefault(); setPage('register')}} className="text-green-600 font-semibold hover:underline">Register here.</a></p>
+            </div>
+        </div>
+    );
+};
+
+
+const ProjectDetailsPage = ({ project, setPage }) => {
+    if (!project) return <div className="text-center p-20">Project not found. Please go back to the marketplace.</div>;
+
+    return (
+        <div className="bg-gray-50">
+            <div className="container mx-auto px-6 py-12">
+                <div className="mb-6">
+                    <span className="text-sm text-gray-500 cursor-pointer hover:underline" onClick={() => setPage('marketplace')}>Home &gt; Marketplace</span>
+                    <span className="text-sm text-gray-500"> &gt; {project.title}</span>
+                </div>
+                <div className="bg-white rounded-lg shadow-xl p-8">
+                    <div className="grid md:grid-cols-3 gap-8">
+                        <div className="md:col-span-2">
+                            <img src={project.image} alt={project.title} className="w-full h-96 object-cover rounded-lg mb-6"/>
+                            <h1 className="text-4xl font-bold text-gray-800 mb-2">{project.title}</h1>
+                            <div className="flex items-center space-x-4 text-gray-600 mb-6">
+                                <span><svg className="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>{project.location}</span>
+                                <span className="text-green-600 font-semibold bg-green-100 px-2 py-1 rounded-full text-sm">Verified</span>
+                            </div>
+                            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Project Details</h2>
+                            <p className="text-gray-600 leading-relaxed">
+                                This critical project focuses on restoring degraded lands within the Amazon Rainforest, establishing millions of native trees to sequester significant amounts of atmospheric carbon dioxide. Beyond climate benefits, the initiative revitalizes local ecosystems, protects biodiversity, and supports the livelihoods of indigenous communities through sustainable forestry practices. 
+                            </p>
+                        </div>
+                        <div className="md:col-span-1">
+                            <div className="bg-gray-50 rounded-lg p-6 sticky top-28">
+                                <h3 className="text-2xl font-semibold mb-4">Buy Credits</h3>
+                                <div className="flex justify-between items-baseline mb-4">
+                                    <span className="text-gray-600">Price per credit</span>
+                                    <span className="text-2xl font-bold text-green-600">${project.price.toFixed(2)}</span>
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700">Quantity</label>
+                                    <input type="number" defaultValue="1" className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500" />
+                                </div>
+                                <div className="flex justify-between items-baseline mb-6">
+                                    <span className="text-gray-600">Total</span>
+                                    <span className="text-2xl font-bold text-gray-800">${project.price.toFixed(2)}</span>
+                                </div>
+                                <button className="w-full bg-green-600 text-white py-3 rounded-md font-semibold hover:bg-green-700 transition-colors">Login to Buy</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- MAIN APP COMPONENT --- //
+
+function App() {
+  const [page, setPage] = useState('home');
+  const [selectedProject, setSelectedProject] = useState(null);
+  
+  // Scroll to top on page change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
+
+  const renderPage = () => {
+    switch (page) {
+      case 'home':
+        return <HomePage setPage={setPage} setSelectedProject={setSelectedProject} />;
+      case 'marketplace':
+        return <MarketplacePage setPage={setPage} setSelectedProject={setSelectedProject} />;
+      case 'login':
+        return <LoginPage setPage={setPage} />;
+      case 'project-details':
+        return <ProjectDetailsPage project={selectedProject} setPage={setPage} />;
+      // Add cases for other pages here
+      case 'how-it-works':
+        return <div className="text-center p-20 text-3xl">How It Works Page - Coming Soon!</div>
+      case 'about':
+        return <div className="text-center p-20 text-3xl">About Page - Coming Soon!</div>
+      case 'faq':
+        return <div className="text-center p-20 text-3xl">FAQ Page - Coming Soon!</div>
+      default:
+        return <HomePage setPage={setPage} setSelectedProject={setSelectedProject} />;
+    }
+  };
+
+  return (
+    <div className="font-sans antialiased text-gray-900">
+      {page !== 'login' && <Header setPage={setPage} page={page} />}
+      <main>
+        {renderPage()}
+      </main>
+      {page !== 'login' && <Footer />}
+    </div>
+  );
+}
+
+export default App;
